@@ -75,18 +75,6 @@ export function cacheDelete(key: string) {
 	});
 }
 
-/** Delete every key that starts with `prefix` (SCAN, never KEYS). */
-export function cacheDeletePrefix(prefix: string) {
-	return soft<void>(undefined, async (redis) => {
-		let cursor = '0';
-		do {
-			const [next, keys] = await redis.scan(cursor, 'MATCH', `${prefix}*`, 'COUNT', 200);
-			cursor = next;
-			if (keys.length > 0) await redis.del(...keys);
-		} while (cursor !== '0');
-	});
-}
-
 export async function closeRedis() {
 	await client?.quit().catch(() => client?.disconnect());
 	client = null;

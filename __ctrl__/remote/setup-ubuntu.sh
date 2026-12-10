@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-time production VM setup for fast-svelte (Ubuntu 22.04 / 24.04).
+# One-time production VM setup for hono-native (Ubuntu 22.04 / 24.04).
 #
 # Prefer laptop bootstrap when possible:
 #   __ctrl__/hono-native-ctrl.bat setup
@@ -8,7 +8,7 @@
 #   chmod +x __ctrl__/remote/setup-ubuntu.sh
 #   bash __ctrl__/remote/setup-ubuntu.sh
 #
-# Then edit compose.yml (DOMAIN, CORS) and .env (secrets), point DNS, and:
+# Then edit .env (DOMAIN, ACME_EMAIL, secrets), point DNS, and:
 #   bash __ctrl__/remote/start-prod.sh
 #   # or: hono-native-ctrl start   (from laptop via SSH)
 
@@ -27,7 +27,7 @@ if ! command -v sudo >/dev/null 2>&1; then
   exit 1
 fi
 
-echo "==> fast-svelte production VM setup"
+echo "==> hono-native production VM setup"
 echo "    Project: $ROOT"
 echo
 
@@ -150,13 +150,11 @@ echo " VM setup complete"
 echo "============================================"
 echo
 echo "Before first deploy:"
-echo "  1. Edit compose.yml — set DOMAIN, FRONTEND_HOST, BACKEND_CORS_ORIGINS"
-echo "  2. Edit compose.traefik.yml — set Let's Encrypt email (acme.email=...)"
-echo "  3. Edit .env — production secrets (POSTGRES_PASSWORD, SECRET_KEY, …)"
-echo "  4. DNS A records → this VM public IP:"
+echo "  1. Edit .env — set DOMAIN and ACME_EMAIL"
+echo "  2. Edit .env — production secrets (POSTGRES_PASSWORD, SECRET_KEY, FIRST_SUPERUSER_PASSWORD)"
+echo "  3. DNS A records → this VM public IP:"
 echo "       @     → https://<domain>        (frontend)"
 echo "       api   → https://api.<domain>    (backend)"
-echo "       adminer → optional DB UI"
 echo
 echo "Deploy:"
 echo "  bash __ctrl__/remote/start-prod.sh"

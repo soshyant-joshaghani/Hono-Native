@@ -3,6 +3,26 @@ import { app } from '../../../backend/src/app.js';
 import { setJobQueueForTests, type JobQueue } from '../../../backend/src/core/queue.js';
 import { call, resetDb } from '../helpers.js';
 
+const PRODUCTION = {
+	ENVIRONMENT: 'production',
+	SECRET_KEY: 'a-real-secret-of-at-least-32-characters',
+	FIRST_SUPERUSER_PASSWORD: 'a-real-password'
+};
+
+/** A second app, built with these variables on top of the test environment. */
+async function appWith(env: Record<string, string>) {
+	vi.resetModules();
+	for (const [key, value] of Object.entries(env)) vi.stubEnv(key, value);
+	try {
+		return (await import('../../../backend/src/app.js')).app;
+	} finally {
+		vi.unstubAllEnvs();
+		vi.resetModules();
+	}
+}
+
+const DOC_PATHS = ['/docs', '/sdoc', '/api/v1/openapi.json'];
+
 describe('system', () => {
 	beforeEach(resetDb);
 	afterEach(() => setJobQueueForTests(null));
@@ -113,19 +133,20 @@ describe('private routes (ENVIRONMENT=local)', () => {
 	});
 });
 
-describe('private routes outside local', () => {
-	it('are not mounted', async () => {
-		vi.resetModules();
-		vi.stubEnv('ENVIRONMENT', 'production');
-		vi.stubEnv('SECRET_KEY', 'a-real-secret');
-		vi.stubEnv('FIRST_SUPERUSER_PASSWORD', 'a-real-password');
-		try {
-			const { app: prod } = await import('../../../backend/src/app.js');
-			expect((await prod.request('/api/v1/private/ping')).status).toBe(404);
-			expect((await prod.request('/api/v1/utils/health-check')).status).toBe(200);
-		} finally {
-			vi.unstubAllEnvs();
-			vi.resetModules();
+describe('outside local', () => {
+	it('private routes and the API docs are not mounted', async () => {
+		const prod = await appWith({ ...PRODUCTION, EXPOSE_API_DOCS: 'false' });
+		expect((await prod.request('/api/v1/utils/health-check')).status).toBe(200);
+		for (const path of ['/api/v1/private/ping', ...DOC_PATHS]) {
+			const res = await prod.request(path);
+			expect(res.status, path).toBe(404);
+			expect(await res.json()).toEqual({ detail: 'Not Found' });
 		}
+	});
+
+	it('EXPOSE_API_DOCS=true serves the docs, still without the private routes', async () => {
+		const prod = await appWith({ ...PRODUCTION, EXPOSE_API_DOCS: 'true' });
+		for (const path of DOC_PATHS) expect((await prod.request(path)).status, path).toBe(200);
+		expect((await prod.request('/api/v1/private/ping')).status).toBe(404);
 	});
 });

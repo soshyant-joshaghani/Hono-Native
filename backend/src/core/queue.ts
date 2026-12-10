@@ -1,9 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { redisClient } from './redis.js';
 
-/** Redis list shared by every FoxG kit except Fast: API LPUSH, worker BRPOP. */
+// Redis lists shared by every FoxG kit except Fast (CONTRACT.md, Jobs).
+/** Jobs waiting for a worker. */
 export const QUEUE_KEY = 'foxg:jobs';
-/** A failed task is re-pushed at most this many times. */
+/** Jobs a worker has claimed and not yet accounted for. */
+export const WORKING_KEY = 'foxg:jobs:working';
+/** Jobs that were given up on. */
+export const DEAD_KEY = 'foxg:jobs:dead';
+/** A failed task is tried again at most this many times. */
 export const MAX_RETRIES = 3;
 
 export type Job = {
@@ -11,7 +16,11 @@ export type Job = {
 	task: string;
 	args: Record<string, unknown>;
 	enqueued_at: string;
+	/** How many times it has failed. */
 	attempt?: number;
+	/** Set on a retry: do not run before this (ISO-8601 UTC). */
+	not_before?: string;
+	last_error?: string;
 };
 
 export interface JobQueue {

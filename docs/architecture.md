@@ -28,7 +28,7 @@ hono-native/
 │   │   ├── base/auth/      login, me, bearer middleware
 │   │   ├── base/users/     superuser user admin
 │   │   └── apps/sample/    canonical notes
-│   └── worker/             BRPOP loop, handler (retries), tasks (ping)
+│   └── worker/             job loop, Redis lists, handler (retries), tasks (ping)
 ├── frontend/web/           installed by web use svelte
 ├── frontend/win, android   reserved native clients
 ├── tests/                  backend/ contract/
@@ -56,4 +56,4 @@ Notes are visible only to their owner (403 `Not allowed to access this note` oth
 
 ## Docs
 
-`/docs` is Swagger UI, `/sdoc` is Scalar (theme `elysiajs`, security scheme `OAuth2PasswordBearer`), and the spec is `/api/v1/openapi.json`.
+`/docs` is Swagger UI, `/sdoc` is Scalar (theme `elysiajs`, security scheme `OAuth2PasswordBearer`), and the spec is `/api/v1/openapi.json`. All three are served when `ENVIRONMENT=local` or `EXPOSE_API_DOCS=true`, and answer 404 otherwise.

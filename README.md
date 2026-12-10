@@ -31,7 +31,7 @@ Linux and macOS use `__ctrl__/hono-native-ctrl.sh`. `setup-local` copies `.env.e
 
 The copied frontend calls `/api/v1` with plain `fetch` and imports nothing from `backend/`, so it runs against this API or any other FoxG backend.
 
-Windows and Android folders under `frontend/` are reserved. They call the same API. Swagger UI is http://api.localhost/docs and Scalar is http://api.localhost/sdoc. Superuser `admin@example.com` / `Admin@1234`; change both before a shared deploy.
+Windows and Android folders under `frontend/` are reserved. They call the same API. Swagger UI is http://api.localhost/docs and Scalar is http://api.localhost/sdoc. Superuser `admin@example.com` / `Admin@1234`. Those are local defaults: production refuses them and hides the API docs ([deployment](docs/deployment.md)).
 
 ```text
 backend/                    Hono API and worker (Node.js)

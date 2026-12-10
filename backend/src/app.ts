@@ -45,18 +45,20 @@ app.onError((error, c) => {
 
 app.notFound((c) => c.json({ detail: 'Not Found' }, 404));
 
-app.openAPIRegistry.registerComponent('securitySchemes', SECURITY_SCHEME, {
-	type: 'oauth2',
-	flows: { password: { tokenUrl: `${API}/base/login/access-token`, scopes: {} } }
-});
+// The docs describe every route: served in `local`, elsewhere only with EXPOSE_API_DOCS=true.
+if (settings.apiDocs) {
+	app.openAPIRegistry.registerComponent('securitySchemes', SECURITY_SCHEME, {
+		type: 'oauth2',
+		flows: { password: { tokenUrl: `${API}/base/login/access-token`, scopes: {} } }
+	});
 
-app.doc(OPENAPI_URL, {
-	openapi: '3.0.0',
-	info: { title: settings.PROJECT_NAME, version: '0.1.0' }
-});
+	app.doc(OPENAPI_URL, {
+		openapi: '3.0.0',
+		info: { title: settings.PROJECT_NAME, version: '0.1.0' }
+	});
 
-app.get('/docs', (c) =>
-	c.html(`<!doctype html>
+	app.get('/docs', (c) =>
+		c.html(`<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -69,29 +71,30 @@ app.get('/docs', (c) =>
 <script>SwaggerUIBundle({ url: '${OPENAPI_URL}', dom_id: '#swagger-ui', persistAuthorization: true })</script>
 </body>
 </html>`)
-);
+	);
 
-app.get(
-	'/sdoc',
-	apiReference({
-		url: OPENAPI_URL,
-		pageTitle: settings.PROJECT_NAME,
-		theme: 'elysiajs',
-		layout: 'modern',
-		showSidebar: true,
-		showDeveloperTools: 'localhost',
-		persistAuth: true,
-		hideClientButton: false,
-		hideModels: false,
-		hideSearch: false,
-		hideTestRequestButton: false,
-		hideDarkModeToggle: false,
-		withDefaultFonts: true,
-		documentDownloadType: 'both',
-		showToolbar: 'localhost',
-		operationTitleSource: 'summary',
-		defaultOpenFirstTag: true,
-		authentication: { preferredSecurityScheme: SECURITY_SCHEME },
-		agent: { disabled: true }
-	} as Parameters<typeof apiReference>[0])
-);
+	app.get(
+		'/sdoc',
+		apiReference({
+			url: OPENAPI_URL,
+			pageTitle: settings.PROJECT_NAME,
+			theme: 'elysiajs',
+			layout: 'modern',
+			showSidebar: true,
+			showDeveloperTools: 'localhost',
+			persistAuth: true,
+			hideClientButton: false,
+			hideModels: false,
+			hideSearch: false,
+			hideTestRequestButton: false,
+			hideDarkModeToggle: false,
+			withDefaultFonts: true,
+			documentDownloadType: 'both',
+			showToolbar: 'localhost',
+			operationTitleSource: 'summary',
+			defaultOpenFirstTag: true,
+			authentication: { preferredSecurityScheme: SECURITY_SCHEME },
+			agent: { disabled: true }
+		} as Parameters<typeof apiReference>[0])
+	);
+}

@@ -12,7 +12,11 @@ let override: AppDatabase | null = null;
 export function getDb(): AppDatabase {
 	if (override) return override;
 	if (!database || !client) {
-		client = postgres(settings.databaseUrl, { max: 10 });
+		client = postgres(settings.databaseUrl, {
+			max: settings.POSTGRES_MAX_POOL_SIZE,
+			// A query that never ends would keep its connection until the pool has none left.
+			connection: { statement_timeout: settings.POSTGRES_COMMAND_TIMEOUT * 1000 }
+		});
 		database = drizzle(client, { schema });
 	}
 	return database;

@@ -31,4 +31,6 @@ The API applies the SQL migrations when it starts. Stop with `dev stop all`.
 
 Only one Traefik stack can use port 80. Host processes write logs under `__ctrl__/.run/` (gitignored).
 
-Local superuser: `admin@example.com` / `Admin@1234` from `.env`. Change both before a shared deploy.
+Local superuser: `admin@example.com` / `Admin@1234` from `.env`.
+
+`.env` must say `ENVIRONMENT=local`, as `.env.example` does. Unset means production, which refuses the example secrets and hides the API docs.

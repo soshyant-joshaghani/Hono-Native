@@ -14,7 +14,8 @@ const tasks: Record<string, Task> = {
 };
 
 export async function runTask(job: Job) {
-	const task = tasks[job.task];
+	// Own entries only: a job named `toString` is unknown, not a method of every object.
+	const task = Object.hasOwn(tasks, job.task) ? tasks[job.task] : undefined;
 	if (!task) throw new UnknownTaskError(job.task);
 	await task(job.args ?? {});
 }

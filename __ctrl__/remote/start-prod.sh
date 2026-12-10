@@ -14,7 +14,7 @@ source "$(dirname "$0")/lib/ensure-letsencrypt.sh"
 docker network inspect traefik-public >/dev/null 2>&1 || docker network create traefik-public
 
 # Clear app tags so export can always write (BuildKit may refuse overwrite).
-for img in fast-svelte-backend:prod fast-svelte-frontend:prod; do
+for img in hono-native-backend:prod hono-native-frontend:prod; do
   if docker image inspect "$img" >/dev/null 2>&1; then
     docker rmi -f "$img" || true
   fi
@@ -34,13 +34,17 @@ fi
 # Build first (sole builders), then up without --build so shared-tag
 # services (prestart/worker) do not race a registry pull.
 docker compose "${COMPOSE_ARGS[@]}" build backend frontend
+# Adminer runs only on demand (compose profile `admin`). `up` leaves a service whose profile is off
+# as it is, so one still running from an earlier deploy, published to the internet, is removed here.
+docker compose "${COMPOSE_ARGS[@]}" --profile admin rm --stop --force adminer >/dev/null 2>&1 || true
+
 docker compose "${COMPOSE_ARGS[@]}" up -d --pull never
 echo
-echo "fast-svelte production stack started (includes Redis queue worker)."
+echo "hono-native production stack started (includes Redis queue worker)."
 if [[ -f compose.minio.yml && "${FAST_SVELTE_STORAGE:-bundled}" != "external" ]]; then
   echo "Object storage: bundled MinIO (compose.minio.yml)."
   echo "DNS A records required: minio.\${DOMAIN} and (optional) minio-console.\${DOMAIN}"
 elif [[ -f compose.minio.yml ]]; then
   echo "Object storage: external (FAST_SVELTE_STORAGE=external — no compose.minio.yml)."
 fi
-echo "Update DOMAIN in compose.yml / .env, ACME email in compose.traefik.yml, and DNS before going live."
+echo "DOMAIN and ACME_EMAIL come from .env; point DNS there. Database dumps land in ./backups."

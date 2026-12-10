@@ -26,7 +26,7 @@ __ctrl__/hono-native-ctrl.sh <command>
 
 Logs for host processes: `__ctrl__/.run/*.log` (gitignored).
 
-Set a real `SECRET_KEY` and database password before `prod start`. `ENVIRONMENT=production` rejects `SECRET_KEY` and `FIRST_SUPERUSER_PASSWORD` set to `changethis`.
+Before `prod start`, set `DOMAIN`, `ACME_EMAIL` and your own secrets in `.env`: see [deployment](deployment.md).
 
 ## Seed
 

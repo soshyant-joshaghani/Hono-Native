@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(cd "$(dirname "$0")/../.." && pwd)"
 
-LEGACY_VOL="${1:-fast-svelte_traefik-public-certificates}"
+LEGACY_VOL="${1:-hono-native_traefik-public-certificates}"
 LE_DIR="letsencrypt"
 ACME="$LE_DIR/acme.json"
 

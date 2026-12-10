@@ -96,7 +96,7 @@ On-VM bash/bat scripts (what SSH `start`/`stop` invoke) live in [`remote/`](remo
 
 | Path | Role |
 |------|------|
-| `servers.json` | Single VM entry (`fast-svelte`) |
+| `servers.json` | Single VM entry (`hono-native`) |
 | `safe/` | PEM, address, prod `.env` |
 | `static/gpg` | Docker Ubuntu GPG (Iran bootstrap) |
 | `remote/` | On-VM / local-prod compose scripts |
@@ -134,7 +134,7 @@ hono-native-ctrl.bat dev reset all
 
 | Action | Infra (compose.dev.yml) | Apps (host) |
 |--------|-------------------------|-------------|
-| `run` / `start` | `up -d` db, redis (full), proxy, adminer | Hono API :8000 (runs the Drizzle SQL migrations), Redis queue worker (full), installed web kit :5000 |
+| `run` / `start` | `up -d` db, redis (full), proxy, adminer | Hono API :8000 (runs the SQL migrations), Redis queue worker (full), installed web kit :5000 |
 | `stop` | `compose stop` — containers kept | kill host processes |
 | `down` | `compose down` — volumes kept | kill host processes |
 | `purge` | `compose down -v` — wipe data, stay down | kill host processes |

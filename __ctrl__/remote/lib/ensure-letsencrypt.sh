@@ -7,7 +7,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 LE_DIR="$ROOT/letsencrypt"
 ACME="$LE_DIR/acme.json"
-LEGACY_VOL="fast-svelte_traefik-public-certificates"
+LEGACY_VOL="hono-native_traefik-public-certificates"
 
 # shellcheck source=acme-backup.sh
 source "$(dirname "${BASH_SOURCE[0]}")/acme-backup.sh"

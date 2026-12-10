@@ -12,14 +12,14 @@
   },
   "servers": [
     {
-      "id": "fast-svelte",
-      "project": "fast-svelte",
+      "id": "hono-native",
+      "project": "hono-native",
       "site": "bamdad",
-      "host_file": "safe/ar-fast-svelte-bamdad-address.txt",
-      "key": "safe/ar-fast-svelte-bamdad-privatekey.pem",
-      "env_file": "safe/ar-fast-svelte-bamdad-env.env",
-      "git_url": "git@github.com:soshyant-joshaghani/Fast-Svelte.git",
-      "remote_dir": "~/projects/fast-svelte",
+      "host_file": "safe/ar-hono-native-bamdad-address.txt",
+      "key": "safe/ar-hono-native-bamdad-privatekey.pem",
+      "env_file": "safe/ar-hono-native-bamdad-env.env",
+      "git_url": "git@github.com:soshyant-joshaghani/Hono-Native.git",
+      "remote_dir": "~/projects/hono-native",
       "compose_files": ["compose.yml"],
       "start_cmd": "bash __ctrl__/remote/start-prod.sh",
       "stop_cmd": "bash __ctrl__/remote/stop-prod.sh",
@@ -28,11 +28,11 @@
       "has_acme": true,
       "acme_path": "./letsencrypt/acme.json",
       "app_images": [
-        "fast-svelte-backend:prod",
-        "fast-svelte-frontend:prod"
+        "hono-native-backend:prod",
+        "hono-native-frontend:prod"
       ],
       "data_volumes": [
-        "fast-svelte_db-data"
+        "hono-native_db-data"
       ]
     }
   ]

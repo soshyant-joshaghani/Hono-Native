@@ -13,9 +13,6 @@ vi.mock('../../../../backend/src/core/redis.js', () => ({
 	},
 	cacheDelete: async (key: string) => {
 		store.delete(key);
-	},
-	cacheDeletePrefix: async (prefix: string) => {
-		for (const key of [...store.keys()]) if (key.startsWith(prefix)) store.delete(key);
 	}
 }));
 
@@ -71,10 +68,11 @@ describe('sample notes cache (Redis keys and TTLs)', () => {
 		expect((store.get(`sample:notes:v1:note:${ownerId}:${note.id}`)?.value as Note).title).toBe('New');
 	});
 
-	it('delete removes every key under the owner', async () => {
+	it('delete removes the note key and the list key, and no other note', async () => {
 		const note = (await (await call('POST', '/sample/notes', { token, json: { title: 'T' } })).json()) as Note;
+		const other = (await (await call('POST', '/sample/notes', { token, json: { title: 'U' } })).json()) as Note;
 		await call('GET', '/sample/notes', { token });
 		expect((await call('DELETE', `/sample/notes/${note.id}`, { token })).status).toBe(204);
-		expect([...store.keys()].filter((key) => key.includes(ownerId))).toEqual([]);
+		expect([...store.keys()]).toEqual([`sample:notes:v1:note:${ownerId}:${other.id}`]);
 	});
 });

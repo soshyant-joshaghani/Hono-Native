@@ -14,7 +14,7 @@ echo "Stopping production stack..."
 docker compose down --remove-orphans
 
 echo "Removing Postgres and Redis data volumes..."
-for vol in fast-svelte_db-data fast-svelte_redis-data; do
+for vol in hono-native_db-data hono-native_redis-data; do
   if docker volume inspect "$vol" >/dev/null 2>&1; then
     docker volume rm "$vol"
     echo "  removed $vol"
@@ -22,7 +22,7 @@ for vol in fast-svelte_db-data fast-svelte_redis-data; do
 done
 
 echo "Removing application images (will rebuild on next start)..."
-for img in fast-svelte-backend:prod fast-svelte-frontend:prod; do
+for img in hono-native-backend:prod hono-native-frontend:prod; do
   if docker image inspect "$img" >/dev/null 2>&1; then
     docker rmi "$img"
     echo "  removed $img"

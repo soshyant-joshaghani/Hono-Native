@@ -19,7 +19,7 @@ docker compose down --remove-orphans
 if errorlevel 1 exit /b 1
 
 echo Removing Postgres and Redis data volumes...
-for %%V in (fast-svelte_db-data fast-svelte_redis-data) do (
+for %%V in (hono-native_db-data hono-native_redis-data) do (
   docker volume inspect %%V >nul 2>&1 && (
     docker volume rm %%V
     echo   removed %%V
@@ -27,7 +27,7 @@ for %%V in (fast-svelte_db-data fast-svelte_redis-data) do (
 )
 
 echo Removing application images (will rebuild on next start)...
-for %%I in (fast-svelte-backend:prod fast-svelte-frontend:prod) do (
+for %%I in (hono-native-backend:prod hono-native-frontend:prod) do (
   docker image inspect %%I >nul 2>&1 && (
     docker rmi %%I
     echo   removed %%I

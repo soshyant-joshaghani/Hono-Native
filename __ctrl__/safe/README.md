@@ -4,11 +4,11 @@
 |---------|---------|
 | `*-privatekey.pem` | SSH private key |
 | `*-address.txt` | VM IP / hostname (first line) |
-| `*-env.env` | Production secrets → uploaded as `~/projects/fast-svelte/.env` |
+| `*-env.env` | Production secrets → uploaded as `~/projects/hono-native/.env` |
 
 | Files | Server id |
 |-------|-----------|
-| `ar-fast-svelte-bamdad-*` | `fast-svelte` |
+| `ar-hono-native-bamdad-*` | `hono-native` |
 
 Copy the `*.example` stubs, drop the `.example` suffix, and fill real values.
 
@@ -20,4 +20,4 @@ Upload env to VM:
 hono-native-ctrl.bat env
 ```
 
-That copies `safe/ar-fast-svelte-bamdad-env.env` → `~/projects/fast-svelte/.env`.
+That copies `safe/ar-hono-native-bamdad-env.env` → `~/projects/hono-native/.env`.

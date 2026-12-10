@@ -1,23 +1,19 @@
 import type { NoteCreate, NotePublic, NoteUpdate } from '@hono-svelte/contracts';
 import { getDb } from '../../../core/db.js';
 import { ApiError } from '../../../core/errors.js';
-import { cacheDelete, cacheDeletePrefix, cacheGet, cacheSet } from '../../../core/redis.js';
+import { cacheDelete, cacheGet, cacheSet } from '../../../core/redis.js';
 import type { NoteRow, UserRow } from '../../../db/schema.js';
 import * as repository from './repository.js';
 
-// Redis read-cache, soft-degrading (CONTRACT.md, Cache): list and get read through it,
-// create/update/delete invalidate it, update and delete always load from Postgres.
+// Redis read-cache, soft-degrading (CONTRACT.md, Cache): list and get read through it, writes
+// delete or overwrite the keys they make stale, update and delete always load from Postgres.
+// Keys are deleted by name: a prefix delete would scan the whole of Redis.
 const PREFIX = 'sample:notes:v1:';
 const TTL_LIST = 120;
 const TTL_NOTE = 300;
 
 const listKey = (userId: string) => `${PREFIX}list:${userId}`;
 const noteKey = (userId: string, noteId: string) => `${PREFIX}note:${userId}:${noteId}`;
-
-async function invalidateOwner(userId: string) {
-	await cacheDeletePrefix(`${PREFIX}list:${userId}`);
-	await cacheDeletePrefix(`${PREFIX}note:${userId}:`);
-}
 
 function toPublic(note: NoteRow): NotePublic {
 	return {
@@ -55,7 +51,7 @@ export async function createNote(user: UserRow, data: NoteCreate): Promise<NoteP
 	if (!title) throw new ApiError(422, 'Title cannot be empty');
 	const note = await repository.insertNote(getDb(), user.id, { title, content: data.content.trim() });
 	const out = toPublic(note);
-	await invalidateOwner(user.id);
+	await cacheDelete(listKey(user.id));
 	await cacheSet(noteKey(user.id, note.id), out, TTL_NOTE);
 	return out;
 }
@@ -82,7 +78,7 @@ export async function updateNote(user: UserRow, noteId: string, data: NoteUpdate
 		content: data.content?.trim()
 	});
 	const out = toPublic(updated);
-	await invalidateOwner(user.id);
+	await cacheDelete(listKey(user.id));
 	await cacheSet(noteKey(user.id, noteId), out, TTL_NOTE);
 	return out;
 }
@@ -91,5 +87,5 @@ export async function deleteNote(user: UserRow, noteId: string) {
 	await loadOwned(user, noteId);
 	await repository.deleteNoteRow(getDb(), noteId);
 	await cacheDelete(noteKey(user.id, noteId));
-	await invalidateOwner(user.id);
+	await cacheDelete(listKey(user.id));
 }
